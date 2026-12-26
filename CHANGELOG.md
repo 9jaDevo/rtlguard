@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.10.0 — 2026-12-26
+
+- Scan Jinja2 static `class` attributes in `.jinja`/`.j2` templates for physical Tailwind utilities (report-only). Thanks @surya57596 for this contribution in PR #21, closing #20!
+
 ## v1.9.0 — 2026-12-26
 
 - Scan Nunjucks static `class` attributes in `.njk` templates for physical Tailwind utilities (report-only). Thanks @StillnWater for this contribution in PR #19, closing #18!
