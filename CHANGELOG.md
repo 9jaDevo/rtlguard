@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.12.0 — 2026-12-26
+
+- Scan EJS static `class` attributes in `.ejs` templates for physical Tailwind utilities (report-only). Thanks @mahabub407 for this contribution in PR #25, closing #24!
+
 ## v1.11.0 — 2026-12-26
 
 - Scan Liquid static `class` attributes in `.liquid` templates for physical Tailwind utilities (report-only). Thanks @mahabub407 for this contribution in PR #23, closing #22!
