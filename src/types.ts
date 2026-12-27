@@ -14,7 +14,8 @@ export type RuleId =
   | 'i18n/mojibake-or-replacement-char'
   | 'i18n/missing-translation-keys'
   | 'i18n/empty-or-untranslated-value'
-  | 'i18n/broken-interpolation-placeholders';
+  | 'i18n/broken-interpolation-placeholders'
+  | 'logical/css-physical-shorthand';
 
 export interface Diagnostic {
   ruleId: RuleId;
