@@ -12,7 +12,7 @@ import { checkBrokenText } from './rules/broken-text.js';
 import { checkLocalePair } from './rules/i18n-locales.js';
 import { checkInlineStylePhysicalProps, checkLogicalCss } from './rules/logical-css.js';
 import { checkLogicalTailwind } from './rules/logical-tailwind.js';
-import { checkPhysicalShorthand } from './rules/extra.js';
+import { checkPhysicalShorthand, checkPositionKeywords } from './rules/extra.js';
 import type {
   Diagnostic,
   FileInput,
@@ -110,6 +110,8 @@ export function scanContent(
     if (hardcodedLtrSev) {
       rawDiagnostics.push(...checkHardcodedLtrOnRtlContext(normPath, content, hardcodedLtrSev, true));
     }
+    const positionSev = resolveRuleSeverity('logical/css-position-keywords', config);
+    if (positionSev) rawDiagnostics.push(...checkPositionKeywords(normPath, content, positionSev));
     const shorthandSev = resolveRuleSeverity('logical/css-physical-shorthand', config);
     if (shorthandSev) rawDiagnostics.push(...checkPhysicalShorthand(normPath, content, shorthandSev));
   } else if (/\.(?:erb|ejs|hbs|twig|njk|jinja|j2|liquid)$/i.test(normPath)) {

@@ -49,3 +49,36 @@ export function checkPhysicalShorthand(
   }
   return diagnostics;
 }
+
+const POSITION_PROPS = ['background-position', 'background-position-x', 'transform-origin',
+  'object-position', 'perspective-origin'];
+
+/**
+ * `background-position: left center`, `transform-origin: right` and
+ * friends pin content to a physical side; in RTL the visual anchor should
+ * usually mirror. Logical equivalents exist for background positioning
+ * (background-position-inline-start); origins need a [dir] override or a
+ * CSS variable flipped under [dir="rtl"].
+ */
+export function checkPositionKeywords(
+  filePath: string, content: string, severity: Severity,
+): Diagnostic[] {
+  const masked = maskCssComments(content);
+  const diagnostics: Diagnostic[] = [];
+  const re = new RegExp(`(^|[\\s{;])(${POSITION_PROPS.join('|')})\\s*:\\s*([^;{}]+)`, 'gim');
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(masked)) !== null) {
+    const prop = (m[2] ?? '').toLowerCase();
+    const value = (m[3] ?? '').trim();
+    const keyword = /\b(left|right)\b/i.exec(value)?.[1]?.toLowerCase();
+    if (!keyword) continue;
+    const index = m.index + (m[1] ?? '').length;
+    diagnostics.push(diag('logical/css-position-keywords', 'logical', severity,
+      filePath, content, index,
+      `"${prop}: ${value}" anchors to the physical ${keyword} side and will not mirror in RTL.`,
+      prop.startsWith('background-position')
+        ? 'Use background-position-inline-start / -inline-end, or flip the value under [dir="rtl"].'
+        : `Flip ${prop} under [dir="rtl"] (or drive it from a CSS variable that flips).`));
+  }
+  return diagnostics;
+}

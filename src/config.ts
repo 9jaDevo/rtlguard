@@ -14,6 +14,7 @@ export const DEFAULT_RULE_SEVERITIES: Record<RuleId, Severity> = {
   'i18n/empty-or-untranslated-value': 'warning',
   'i18n/broken-interpolation-placeholders': 'error',
   'logical/css-physical-shorthand': 'warning',
+  'logical/css-position-keywords': 'warning',
 };
 
 export const ALL_RULE_IDS = Object.keys(DEFAULT_RULE_SEVERITIES) as RuleId[];
