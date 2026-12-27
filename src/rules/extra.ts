@@ -82,3 +82,35 @@ export function checkPositionKeywords(
   }
   return diagnostics;
 }
+
+const RTL_LANGS = new Set(['ar', 'he', 'fa', 'ur', 'ps', 'ku', 'dv', 'yi']);
+
+/**
+ * An explicit `lang`/`dir` pair that disagrees (`lang="ar" dir="ltr"`, or
+ * `lang="en" dir="rtl"` on a container) breaks shaping, punctuation and
+ * screen-reader pronunciation. Only explicit mismatches are reported —
+ * inherited direction is left alone.
+ */
+export function checkLangDirMismatch(
+  filePath: string, content: string, severity: Severity,
+): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const tagRe = /<(html|body|main|div|section|article|span|p)\b([^>]*)>/gi;
+  let m: RegExpExecArray | null;
+  while ((m = tagRe.exec(content)) !== null) {
+    const attrs = m[2] ?? '';
+    const lang = /\blang\s*=\s*["']([A-Za-z-]+)["']/.exec(attrs)?.[1]?.toLowerCase();
+    const dir = /\bdir\s*=\s*["'](rtl|ltr)["']/.exec(attrs)?.[1]?.toLowerCase();
+    if (!lang || !dir) continue;
+    const primary = lang.split('-')[0] ?? lang;
+    const langIsRtl = RTL_LANGS.has(primary);
+    if ((langIsRtl && dir === 'ltr') || (!langIsRtl && dir === 'rtl' && m[1]?.toLowerCase() === 'html')) {
+      diagnostics.push(diag('bidi/lang-dir-mismatch', 'bidi', severity,
+        filePath, content, m.index,
+        `<${m[1]}> declares lang="${lang}" with dir="${dir}", which disagree.`,
+        langIsRtl ? `Use dir="rtl" for lang="${lang}" content.`
+          : 'Bind dir to the active locale instead of hardcoding dir="rtl" for an LTR language.'));
+    }
+  }
+  return diagnostics;
+}

@@ -12,7 +12,7 @@ import { checkBrokenText } from './rules/broken-text.js';
 import { checkLocalePair } from './rules/i18n-locales.js';
 import { checkInlineStylePhysicalProps, checkLogicalCss } from './rules/logical-css.js';
 import { checkLogicalTailwind } from './rules/logical-tailwind.js';
-import { checkPhysicalShorthand, checkPositionKeywords } from './rules/extra.js';
+import { checkPhysicalShorthand, checkPositionKeywords, checkLangDirMismatch } from './rules/extra.js';
 import type {
   Diagnostic,
   FileInput,
@@ -136,6 +136,8 @@ export function scanContent(
     if (mixedInputSev) {
       rawDiagnostics.push(...checkUnisolatedMixedInput(normPath, content, mixedInputSev));
     }
+    const langDirSev = resolveRuleSeverity('bidi/lang-dir-mismatch', config);
+    if (langDirSev) rawDiagnostics.push(...checkLangDirMismatch(normPath, markupContent, langDirSev));
   } else if (isScriptFile(normPath)) {
     if (logicalCssSev) {
       rawDiagnostics.push(...checkInlineStylePhysicalProps(normPath, content, logicalCssSev));

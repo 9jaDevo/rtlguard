@@ -16,7 +16,8 @@ export type RuleId =
   | 'i18n/empty-or-untranslated-value'
   | 'i18n/broken-interpolation-placeholders'
   | 'logical/css-physical-shorthand'
-  | 'logical/css-position-keywords';
+  | 'logical/css-position-keywords'
+  | 'bidi/lang-dir-mismatch';
 
 export interface Diagnostic {
   ruleId: RuleId;
