@@ -152,3 +152,24 @@ export function checkDirectionalIcons(
   }
   return diagnostics;
 }
+
+/**
+ * Hardcoded English locales in Intl / toLocale* formatting
+ * (`new Intl.DateTimeFormat('en-US')`, `date.toLocaleDateString('en')`)
+ * render Latin digits and Gregorian month names inside Arabic UIs.
+ * Pass the active locale (or `undefined` for the runtime default).
+ */
+export function checkHardcodedLocaleFormat(
+  filePath: string, content: string, severity: Severity,
+): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  const re = /(?:Intl\.(?:DateTimeFormat|NumberFormat|ListFormat|RelativeTimeFormat|PluralRules|Collator)|\.toLocale(?:Date|Time)?String)\s*\(\s*['"`](en(?:-[A-Za-z]{2,4})?)['"`]/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(content)) !== null) {
+    diagnostics.push(diag('i18n/hardcoded-locale-format', 'i18n', severity,
+      filePath, content, m.index,
+      `Hardcoded locale "${m[1]}" in formatting call; Arabic users will see English formatting.`,
+      'Pass the active locale variable (e.g. `locale` from your i18n context) instead of a literal.'));
+  }
+  return diagnostics;
+}

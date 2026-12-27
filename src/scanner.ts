@@ -12,7 +12,7 @@ import { checkBrokenText } from './rules/broken-text.js';
 import { checkLocalePair } from './rules/i18n-locales.js';
 import { checkInlineStylePhysicalProps, checkLogicalCss } from './rules/logical-css.js';
 import { checkLogicalTailwind } from './rules/logical-tailwind.js';
-import { checkPhysicalShorthand, checkPositionKeywords, checkLangDirMismatch, checkDirectionalIcons } from './rules/extra.js';
+import { checkPhysicalShorthand, checkPositionKeywords, checkLangDirMismatch, checkDirectionalIcons, checkHardcodedLocaleFormat } from './rules/extra.js';
 import type {
   Diagnostic,
   FileInput,
@@ -136,6 +136,8 @@ export function scanContent(
     if (mixedInputSev) {
       rawDiagnostics.push(...checkUnisolatedMixedInput(normPath, content, mixedInputSev));
     }
+    const localeFmtSev = resolveRuleSeverity('i18n/hardcoded-locale-format', config);
+    if (localeFmtSev) rawDiagnostics.push(...checkHardcodedLocaleFormat(normPath, content, localeFmtSev));
     const iconSev = resolveRuleSeverity('logical/directional-icon-not-flipped', config);
     if (iconSev) rawDiagnostics.push(...checkDirectionalIcons(normPath, markupContent, iconSev));
     const langDirSev = resolveRuleSeverity('bidi/lang-dir-mismatch', config);
@@ -144,6 +146,8 @@ export function scanContent(
     if (logicalCssSev) {
       rawDiagnostics.push(...checkInlineStylePhysicalProps(normPath, content, logicalCssSev));
     }
+    const scriptLocaleSev = resolveRuleSeverity('i18n/hardcoded-locale-format', config);
+    if (scriptLocaleSev) rawDiagnostics.push(...checkHardcodedLocaleFormat(normPath, content, scriptLocaleSev));
   }
 
   const lines = content.split(/\r?\n/);

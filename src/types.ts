@@ -18,7 +18,8 @@ export type RuleId =
   | 'logical/css-physical-shorthand'
   | 'logical/css-position-keywords'
   | 'bidi/lang-dir-mismatch'
-  | 'logical/directional-icon-not-flipped';
+  | 'logical/directional-icon-not-flipped'
+  | 'i18n/hardcoded-locale-format';
 
 export interface Diagnostic {
   ruleId: RuleId;
