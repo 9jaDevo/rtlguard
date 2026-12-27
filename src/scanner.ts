@@ -12,7 +12,7 @@ import { checkBrokenText } from './rules/broken-text.js';
 import { checkLocalePair } from './rules/i18n-locales.js';
 import { checkInlineStylePhysicalProps, checkLogicalCss } from './rules/logical-css.js';
 import { checkLogicalTailwind } from './rules/logical-tailwind.js';
-import { checkPhysicalShorthand, checkPositionKeywords, checkLangDirMismatch, checkDirectionalIcons, checkHardcodedLocaleFormat } from './rules/extra.js';
+import { checkPhysicalShorthand, checkPositionKeywords, checkLangDirMismatch, checkDirectionalIcons, checkHardcodedLocaleFormat, checkHardcodedDirectionCss } from './rules/extra.js';
 import type {
   Diagnostic,
   FileInput,
@@ -110,6 +110,8 @@ export function scanContent(
     if (hardcodedLtrSev) {
       rawDiagnostics.push(...checkHardcodedLtrOnRtlContext(normPath, content, hardcodedLtrSev, true));
     }
+    const directionSev = resolveRuleSeverity('bidi/hardcoded-direction-css', config);
+    if (directionSev) rawDiagnostics.push(...checkHardcodedDirectionCss(normPath, content, directionSev, true));
     const positionSev = resolveRuleSeverity('logical/css-position-keywords', config);
     if (positionSev) rawDiagnostics.push(...checkPositionKeywords(normPath, content, positionSev));
     const shorthandSev = resolveRuleSeverity('logical/css-physical-shorthand', config);
@@ -136,6 +138,8 @@ export function scanContent(
     if (mixedInputSev) {
       rawDiagnostics.push(...checkUnisolatedMixedInput(normPath, content, mixedInputSev));
     }
+    const inlineDirectionSev = resolveRuleSeverity('bidi/hardcoded-direction-css', config);
+    if (inlineDirectionSev) rawDiagnostics.push(...checkHardcodedDirectionCss(normPath, content, inlineDirectionSev, false));
     const localeFmtSev = resolveRuleSeverity('i18n/hardcoded-locale-format', config);
     if (localeFmtSev) rawDiagnostics.push(...checkHardcodedLocaleFormat(normPath, content, localeFmtSev));
     const iconSev = resolveRuleSeverity('logical/directional-icon-not-flipped', config);

@@ -173,3 +173,42 @@ export function checkHardcodedLocaleFormat(
   }
   return diagnostics;
 }
+
+/**
+ * `direction: ltr|rtl` in a stylesheet hardcodes paragraph direction for
+ * every locale. Legitimate only inside a [dir="…"] / :dir(…) scoped rule
+ * (or for inherently-LTR content such as code, which should be scoped
+ * and commented). Inline `direction: 'ltr'` styles are flagged too.
+ */
+export function checkHardcodedDirectionCss(
+  filePath: string, content: string, severity: Severity, isStylesheet: boolean,
+): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  if (!isStylesheet) {
+    const inlineRe = /\bdirection\s*:\s*['"](ltr|rtl)['"]/g;
+    let m: RegExpExecArray | null;
+    while ((m = inlineRe.exec(content)) !== null) {
+      diagnostics.push(diag('bidi/hardcoded-direction-css', 'bidi', severity,
+        filePath, content, m.index,
+        `Hardcoded inline direction: '${m[1]}' applies to every locale.`,
+        'Derive direction from the active locale, or use dir="auto" for user content.'));
+    }
+    return diagnostics;
+  }
+  const masked = maskCssComments(content);
+  const blockRe = /([^{}]+)\{([^{}]*?)\}/g;
+  let block: RegExpExecArray | null;
+  while ((block = blockRe.exec(masked)) !== null) {
+    const selector = block[1] ?? '';
+    const body = block[2] ?? '';
+    if (/\[dir\s*=|:dir\(/i.test(selector)) continue;
+    const decl = /\bdirection\s*:\s*(ltr|rtl)\b/i.exec(body);
+    if (!decl) continue;
+    const bodyStart = block.index + (block[0].indexOf(body));
+    diagnostics.push(diag('bidi/hardcoded-direction-css', 'bidi', severity,
+      filePath, content, bodyStart + decl.index,
+      `"direction: ${decl[1]?.toLowerCase()}" in "${selector.trim().slice(0, 60)}" hardcodes direction for every locale.`,
+      'Scope it under [dir="rtl"]/[dir="ltr"], or set direction from the locale at the root only.'));
+  }
+  return diagnostics;
+}

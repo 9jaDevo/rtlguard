@@ -18,6 +18,7 @@ export const DEFAULT_RULE_SEVERITIES: Record<RuleId, Severity> = {
   'bidi/lang-dir-mismatch': 'warning',
   'logical/directional-icon-not-flipped': 'warning',
   'i18n/hardcoded-locale-format': 'warning',
+  'bidi/hardcoded-direction-css': 'warning',
 };
 
 export const ALL_RULE_IDS = Object.keys(DEFAULT_RULE_SEVERITIES) as RuleId[];

@@ -19,7 +19,8 @@ export type RuleId =
   | 'logical/css-position-keywords'
   | 'bidi/lang-dir-mismatch'
   | 'logical/directional-icon-not-flipped'
-  | 'i18n/hardcoded-locale-format';
+  | 'i18n/hardcoded-locale-format'
+  | 'bidi/hardcoded-direction-css';
 
 export interface Diagnostic {
   ruleId: RuleId;
