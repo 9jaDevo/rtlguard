@@ -14,7 +14,13 @@ export type RuleId =
   | 'i18n/mojibake-or-replacement-char'
   | 'i18n/missing-translation-keys'
   | 'i18n/empty-or-untranslated-value'
-  | 'i18n/broken-interpolation-placeholders';
+  | 'i18n/broken-interpolation-placeholders'
+  | 'logical/css-physical-shorthand'
+  | 'logical/css-position-keywords'
+  | 'bidi/lang-dir-mismatch'
+  | 'logical/directional-icon-not-flipped'
+  | 'i18n/hardcoded-locale-format'
+  | 'bidi/hardcoded-direction-css';
 
 export interface Diagnostic {
   ruleId: RuleId;

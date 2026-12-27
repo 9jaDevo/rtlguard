@@ -12,6 +12,7 @@ import { checkBrokenText } from './rules/broken-text.js';
 import { checkLocalePair } from './rules/i18n-locales.js';
 import { checkInlineStylePhysicalProps, checkLogicalCss } from './rules/logical-css.js';
 import { checkLogicalTailwind } from './rules/logical-tailwind.js';
+import { checkPhysicalShorthand, checkPositionKeywords, checkLangDirMismatch, checkDirectionalIcons, checkHardcodedLocaleFormat, checkHardcodedDirectionCss } from './rules/extra.js';
 import type {
   Diagnostic,
   FileInput,
@@ -109,6 +110,12 @@ export function scanContent(
     if (hardcodedLtrSev) {
       rawDiagnostics.push(...checkHardcodedLtrOnRtlContext(normPath, content, hardcodedLtrSev, true));
     }
+    const directionSev = resolveRuleSeverity('bidi/hardcoded-direction-css', config);
+    if (directionSev) rawDiagnostics.push(...checkHardcodedDirectionCss(normPath, content, directionSev, true));
+    const positionSev = resolveRuleSeverity('logical/css-position-keywords', config);
+    if (positionSev) rawDiagnostics.push(...checkPositionKeywords(normPath, content, positionSev));
+    const shorthandSev = resolveRuleSeverity('logical/css-physical-shorthand', config);
+    if (shorthandSev) rawDiagnostics.push(...checkPhysicalShorthand(normPath, content, shorthandSev));
   } else if (/\.(?:erb|ejs|hbs|twig|njk|jinja|j2|liquid)$/i.test(normPath)) {
     // Only check static Tailwind classes in ERB, EJS, Handlebars, Twig, Nunjucks, Jinja2, and Liquid templates.
     if (logicalTwSev) {
@@ -131,10 +138,20 @@ export function scanContent(
     if (mixedInputSev) {
       rawDiagnostics.push(...checkUnisolatedMixedInput(normPath, content, mixedInputSev));
     }
+    const inlineDirectionSev = resolveRuleSeverity('bidi/hardcoded-direction-css', config);
+    if (inlineDirectionSev) rawDiagnostics.push(...checkHardcodedDirectionCss(normPath, content, inlineDirectionSev, false));
+    const localeFmtSev = resolveRuleSeverity('i18n/hardcoded-locale-format', config);
+    if (localeFmtSev) rawDiagnostics.push(...checkHardcodedLocaleFormat(normPath, content, localeFmtSev));
+    const iconSev = resolveRuleSeverity('logical/directional-icon-not-flipped', config);
+    if (iconSev) rawDiagnostics.push(...checkDirectionalIcons(normPath, markupContent, iconSev));
+    const langDirSev = resolveRuleSeverity('bidi/lang-dir-mismatch', config);
+    if (langDirSev) rawDiagnostics.push(...checkLangDirMismatch(normPath, markupContent, langDirSev));
   } else if (isScriptFile(normPath)) {
     if (logicalCssSev) {
       rawDiagnostics.push(...checkInlineStylePhysicalProps(normPath, content, logicalCssSev));
     }
+    const scriptLocaleSev = resolveRuleSeverity('i18n/hardcoded-locale-format', config);
+    if (scriptLocaleSev) rawDiagnostics.push(...checkHardcodedLocaleFormat(normPath, content, scriptLocaleSev));
   }
 
   const lines = content.split(/\r?\n/);
