@@ -17,7 +17,8 @@ export type RuleId =
   | 'i18n/broken-interpolation-placeholders'
   | 'logical/css-physical-shorthand'
   | 'logical/css-position-keywords'
-  | 'bidi/lang-dir-mismatch';
+  | 'bidi/lang-dir-mismatch'
+  | 'logical/directional-icon-not-flipped';
 
 export interface Diagnostic {
   ruleId: RuleId;

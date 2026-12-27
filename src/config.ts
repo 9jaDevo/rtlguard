@@ -16,6 +16,7 @@ export const DEFAULT_RULE_SEVERITIES: Record<RuleId, Severity> = {
   'logical/css-physical-shorthand': 'warning',
   'logical/css-position-keywords': 'warning',
   'bidi/lang-dir-mismatch': 'warning',
+  'logical/directional-icon-not-flipped': 'warning',
 };
 
 export const ALL_RULE_IDS = Object.keys(DEFAULT_RULE_SEVERITIES) as RuleId[];

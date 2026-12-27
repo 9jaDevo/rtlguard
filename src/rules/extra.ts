@@ -114,3 +114,41 @@ export function checkLangDirMismatch(
   }
   return diagnostics;
 }
+
+const DIRECTIONAL_ICON_RE =
+  /\b(?:arrow|chevron|caret|angle|long-arrow|move|corner)-(?:left|right)\b|\b(?:Arrow|Chevron|Caret|Move)(?:Left|Right)\b/g;
+
+/**
+ * Directional icons (back arrows, chevrons) must mirror in RTL — a
+ * "back" arrow pointing left in LTR points right in RTL. Flags icon
+ * class/component names with no rtl: flip utility nearby in the same
+ * class string / tag.
+ */
+export function checkDirectionalIcons(
+  filePath: string, content: string, severity: Severity,
+): Diagnostic[] {
+  const diagnostics: Diagnostic[] = [];
+  let m: RegExpExecArray | null;
+  DIRECTIONAL_ICON_RE.lastIndex = 0;
+  while ((m = DIRECTIONAL_ICON_RE.exec(content)) !== null) {
+    // Look at the surrounding tag (or quoted string) for an RTL flip.
+    const lt = content.lastIndexOf('<', m.index);
+    const gt = content.indexOf('>', m.index);
+    let around: string;
+    if (lt !== -1 && gt !== -1 && !content.slice(lt, m.index).includes('>')) {
+      around = content.slice(lt, gt + 1);
+    } else {
+      const qStart = Math.max(content.lastIndexOf('"', m.index),
+        content.lastIndexOf("'", m.index), content.lastIndexOf('`', m.index));
+      const ends = [content.indexOf('"', m.index), content.indexOf("'", m.index),
+        content.indexOf('`', m.index)].filter((i) => i !== -1);
+      around = content.slice(Math.max(0, qStart), ends.length ? Math.min(...ends) : content.length);
+    }
+    if (/rtl:|scale-x-\[-1\]|-scale-x|dir=/.test(around)) continue;
+    diagnostics.push(diag('logical/directional-icon-not-flipped', 'logical', severity,
+      filePath, content, m.index,
+      `Directional icon "${m[0]}" has no RTL flip; it will point the wrong way in RTL layouts.`,
+      'Add an RTL mirror such as `rtl:-scale-x-100` (Tailwind) or `[dir="rtl"] & { transform: scaleX(-1) }`.'));
+  }
+  return diagnostics;
+}
